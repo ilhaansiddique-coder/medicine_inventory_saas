@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+.next/
+.env
+.env.local
+.env.*.local
+*.log
+npm-debug.log*
+coverage/
+.nyc_output/
+.turbo/
+.tmp/
+tmp/
+docker-compose.override.yml
+uploads/
+backups/

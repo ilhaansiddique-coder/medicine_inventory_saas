@@ -1,0 +1,1803 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearch", "multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  LOCKED
+  PENDING_VERIFICATION
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+  TRIAL
+  PENDING
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  CREDIT_CARD
+  DEBIT_CARD
+  BANK_TRANSFER
+  CHEQUE
+  MOBILE_PAYMENT
+  INSURANCE
+  ONLINE
+}
+
+enum OrderStatus {
+  DRAFT
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+  RETURNED
+}
+
+enum SaleStatus {
+  DRAFT
+  COMPLETED
+  VOIDED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum StockTransferStatus {
+  DRAFT
+  REQUESTED
+  APPROVED
+  REJECTED
+  SHIPPED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+enum UnitOfMeasure {
+  TABLET
+  CAPSULE
+  SYRUP
+  INJECTION
+  DROP
+  CREAM
+  OINTMENT
+  GEL
+  POWDER
+  INHALER
+  SUPPOSITORY
+  PATCH
+  LOZENGE
+  SPRAY
+  SOLUTION
+  SUSPENSION
+  EMULSION
+  GRANULE
+  CAPLET
+  GLOBULE
+  PASTILLE
+  PESSARY
+  SHAMPOO
+  LOTION
+  OIL
+  STRIP
+  VIAL
+  AMPOULE
+  BOTTLE
+  TUBE
+  SACHET
+  BOX
+  PACK
+  PIECE
+}
+
+enum NotificationType {
+  SYSTEM
+  ORDER_UPDATE
+  STOCK_ALERT
+  EXPIRY_ALERT
+  PAYMENT_DUE
+  SUBSCRIPTION
+  REPORT_READY
+  TRANSFER_REQUEST
+  USER_INVITATION
+  BACKUP_STATUS
+  CUSTOM
+}
+
+enum ReportType {
+  SALES
+  PURCHASE
+  INVENTORY
+  EXPIRY
+  FINANCIAL
+  TAX
+  AUDIT
+  CUSTOMER
+  SUPPLIER
+  STOCK_TRANSFER
+  USER_ACTIVITY
+  SUBSCRIPTION
+  CUSTOM
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+  LOGIN
+  LOGOUT
+  EXPORT
+  IMPORT
+  VIEW
+  RESTORE
+  SOFT_DELETE
+}
+
+enum WebhookEvent {
+  SALE_CREATED
+  SALE_UPDATED
+  PURCHASE_CREATED
+  PURCHASE_UPDATED
+  INVENTORY_LOW
+  STOCK_TRANSFERRED
+  EXPIRY_ALERT
+  INVOICE_PAID
+  PAYMENT_RECEIVED
+  CUSTOMER_CREATED
+  SUPPLIER_CREATED
+  USER_INVITED
+  SUBSCRIPTION_CHANGED
+  BACKUP_COMPLETED
+}
+
+enum BackupType {
+  FULL
+  INCREMENTAL
+  SCHEMA_ONLY
+}
+
+enum BackupStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+enum RestoreStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+}
+
+enum SectionType {
+  HERO
+  FEATURES
+  PRICING
+  TESTIMONIALS
+  FAQ
+  CONTACT
+  CTA
+  ABOUT
+  STATS
+  TEAM
+  CUSTOM
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  DOCUMENT
+  AUDIO
+  OTHER
+}
+
+enum AIModelProvider {
+  OPENAI
+  ANTHROPIC
+  GEMINI
+  AZURE_OPENAI
+  CUSTOM
+}
+
+enum ChatRole {
+  USER
+  ASSISTANT
+  SYSTEM
+  FUNCTION
+}
+
+enum TrialStatus {
+  NOT_TRIALED
+  ACTIVE
+  EXPIRED
+  CONVERTED
+}
+
+enum BillingCycle {
+  MONTHLY
+  QUARTERLY
+  BIANNUAL
+  ANNUAL
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+enum TaxType {
+  INCLUSIVE
+  EXCLUSIVE
+}
+
+enum InvoiceType {
+  PURCHASE
+  SALE
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  SENT
+  PAID
+  PARTIALLY_PAID
+  OVERDUE
+  CANCELLED
+  WRITTEN_OFF
+}
+
+enum WarehouseType {
+  MAIN
+  BRANCH
+  CENTRAL
+  TEMPORARY
+}
+
+enum BatchStatus {
+  ACTIVE
+  EXPIRED
+  DEPLETED
+  QUARANTINED
+  DAMAGED
+  RETURNED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  CANCELLED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+model Tenant {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  domain    String?
+  subdomain String?   @unique
+  logo      String?
+  favicon   String?
+  email     String?
+  phone     String?
+  address   Json?
+  settings  Json?
+  isActive  Boolean   @default(true)
+  metadata  Json?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  organizations       Organization[]
+  users               User[]
+  roles               Role[]
+  medicineCatalog     MedicineCatalog[]
+  medicineCategory    MedicineCategory[]
+  manufacturers       Manufacturer[]
+  suppliers           Supplier[]
+  customers           Customer[]
+  purchases           Purchase[]
+  sales               Sale[]
+  invoices            Invoice[]
+  payments            Payment[]
+  stockTransfers      StockTransfer[]
+  batches             Batch[]
+  inventories         Inventory[]
+  reports             Report[]
+  reportTemplates     ReportTemplate[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  apiKeys             ApiKey[]
+  webhooks            Webhook[]
+  backups             Backup[]
+  restoreJobs         RestoreJob[]
+  pages               Page[]
+  media               Media[]
+  subscriptions       Subscription[]
+  tenantUsages        TenantUsage[]
+  chatSessions        ChatSession[]
+  taxes               Tax[]
+  discounts           Discount[]
+  invitations         Invitation[]
+  Branch              Branch[]
+  Warehouse           Warehouse[]
+  MedicineAlternative MedicineAlternative[]
+
+  @@index([isActive])
+  @@index([deletedAt])
+}
+
+model Organization {
+  id        String    @id @default(cuid())
+  tenantId  String
+  name      String
+  legalName String?
+  taxId     String?
+  phone     String?
+  email     String?
+  website   String?
+  address   Json?
+  logo      String?
+  isDefault Boolean   @default(false)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  tenant               Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branches             Branch[]
+  warehouses           Warehouse[]
+  organizationSettings OrganizationSettings[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+  @@index([deletedAt])
+}
+
+model Branch {
+  id                 String    @id @default(cuid())
+  organizationId     String
+  tenantId           String
+  name               String
+  code               String?
+  phone              String?
+  email              String?
+  address            Json?
+  isActive           Boolean   @default(true)
+  isWarehouseEnabled Boolean   @default(false)
+  settings           Json?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deletedAt          DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  users        User[]
+  warehouses   Warehouse[]
+  sales        Sale[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@index([organizationId])
+  @@index([deletedAt])
+}
+
+model Warehouse {
+  id             String        @id @default(cuid())
+  organizationId String
+  branchId       String?
+  tenantId       String
+  name           String
+  code           String?
+  type           WarehouseType @default(BRANCH)
+  address        Json?
+  isActive       Boolean       @default(true)
+  settings       Json?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+
+  organization      Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  branch            Branch?         @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  tenant            Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  inventories       Inventory[]
+  purchases         Purchase[]
+  outgoingTransfers StockTransfer[] @relation("FromWarehouse")
+  incomingTransfers StockTransfer[] @relation("ToWarehouse")
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@index([organizationId])
+  @@index([branchId])
+  @@index([deletedAt])
+}
+
+model User {
+  id                  String     @id @default(cuid())
+  tenantId            String
+  branchId            String?
+  email               String
+  passwordHash        String
+  firstName           String
+  lastName            String
+  phone               String?
+  avatar              String?
+  status              UserStatus @default(PENDING_VERIFICATION)
+  lastLoginAt         DateTime?
+  emailVerifiedAt     DateTime?
+  failedLoginAttempts Int        @default(0)
+  lockedUntil         DateTime?
+  passwordChangedAt   DateTime?
+  twoFactorEnabled    Boolean    @default(false)
+  twoFactorSecret     String?
+  preferences         Json?
+  metadata            Json?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  deletedAt           DateTime?
+
+  tenant                  Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branch                  Branch?                  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  userRoles               UserRole[]
+  notificationPreferences NotificationPreference[]
+  notifications           Notification[]
+  auditLogs               AuditLog[]
+  chatMessages            ChatMessage[]
+  createdPurchases        Purchase[]               @relation("PurchaseCreator")
+  approvedPurchases       Purchase[]               @relation("PurchaseApprover")
+  createdSales            Sale[]                   @relation("SaleCreator")
+  createdStockTransfers   StockTransfer[]          @relation("TransferCreator")
+  approvedStockTransfers  StockTransfer[]          @relation("TransferApprover")
+  createdReports          Report[]
+  createdApiKeys          ApiKey[]
+  createdBackups          Backup[]
+  createdRestoreJobs      RestoreJob[]
+  uploadedMedia           Media[]
+  emailVerifications      EmailVerification[]
+  passwordResets          PasswordReset[]
+  sessions                Session[]
+  invitations             Invitation[]             @relation("Invitee")
+  sentInvitations         Invitation[]             @relation("Inviter")
+  ChatSession             ChatSession[]
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+  @@index([branchId])
+  @@index([email])
+  @@index([status])
+  @@index([deletedAt])
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  tenantId    String
+  name        String
+  description String?
+  isSystem    Boolean  @default(false)
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+  invitations     Invitation[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  resource    String
+  action      String
+  scope       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  rolePermissions RolePermission[]
+
+  @@index([resource])
+  @@index([action])
+}
+
+model RolePermission {
+  id           String   @id @default(cuid())
+  roleId       String
+  permissionId String
+  createdAt    DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+model UserRole {
+  id        String    @id @default(cuid())
+  userId    String
+  roleId    String
+  expiresAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@index([userId])
+  @@index([roleId])
+}
+
+model Session {
+  id             String   @id @default(cuid())
+  userId         String
+  token          String   @unique
+  ipAddress      String?
+  userAgent      String?
+  isActive       Boolean  @default(true)
+  expiresAt      DateTime
+  lastActivityAt DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+}
+
+model Invitation {
+  id           String           @id @default(cuid())
+  tenantId     String
+  email        String
+  roleId       String
+  token        String           @unique
+  invitedById  String
+  acceptedById String?
+  status       InvitationStatus @default(PENDING)
+  expiresAt    DateTime
+  acceptedAt   DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  tenant     Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  role       Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  invitedBy  User   @relation("Inviter", fields: [invitedById], references: [id], onDelete: Cascade)
+  acceptedBy User?  @relation("Invitee", fields: [acceptedById], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+  @@index([token])
+  @@index([status])
+}
+
+model EmailVerification {
+  id         String    @id @default(cuid())
+  userId     String
+  token      String    @unique
+  expiresAt  DateTime
+  verifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  token     String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model Language {
+  id         String   @id @default(cuid())
+  code       String   @unique
+  name       String
+  nativeName String?
+  isDefault  Boolean  @default(false)
+  isActive   Boolean  @default(true)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  translationValues TranslationValue[]
+
+  @@index([code])
+  @@index([isDefault])
+}
+
+model TranslationKey {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  group       String?
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  translationValues TranslationValue[]
+
+  @@index([key])
+  @@index([group])
+}
+
+model TranslationValue {
+  id               String   @id @default(cuid())
+  translationKeyId String
+  languageId       String
+  value            String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  translationKey TranslationKey @relation(fields: [translationKeyId], references: [id], onDelete: Cascade)
+  language       Language       @relation(fields: [languageId], references: [id], onDelete: Cascade)
+
+  @@unique([translationKeyId, languageId])
+  @@index([translationKeyId])
+  @@index([languageId])
+}
+
+model SubscriptionPlan {
+  id            String       @id @default(cuid())
+  name          String
+  description   String?
+  price         Decimal      @db.Decimal(10, 2)
+  currency      String       @default("USD")
+  billingCycle  BillingCycle @default(MONTHLY)
+  maxUsers      Int          @default(1)
+  maxBranches   Int          @default(1)
+  maxWarehouses Int          @default(1)
+  maxMedicines  Int          @default(100)
+  maxStorageMb  Int          @default(100)
+  trialDays     Int          @default(0)
+  isActive      Boolean      @default(true)
+  isPublic      Boolean      @default(true)
+  sortOrder     Int          @default(0)
+  metadata      Json?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  planFeatures  PlanFeature[]
+  subscriptions Subscription[]
+
+  @@index([isActive])
+  @@index([billingCycle])
+}
+
+model SubscriptionFeature {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  description String?
+  category    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  planFeatures PlanFeature[]
+
+  @@index([category])
+}
+
+model PlanFeature {
+  id         String   @id @default(cuid())
+  planId     String
+  featureId  String
+  isEnabled  Boolean  @default(true)
+  limitValue Int?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  plan    SubscriptionPlan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+  feature SubscriptionFeature @relation(fields: [featureId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, featureId])
+  @@index([planId])
+  @@index([featureId])
+}
+
+model Subscription {
+  id                 String             @id @default(cuid())
+  tenantId           String
+  planId             String
+  status             SubscriptionStatus @default(TRIAL)
+  startDate          DateTime?
+  endDate            DateTime?
+  trialStartDate     DateTime?
+  trialEndDate       DateTime?
+  trialStatus        TrialStatus        @default(NOT_TRIALED)
+  autoRenew          Boolean            @default(true)
+  cancelledAt        DateTime?
+  cancellationReason String?
+  paymentMethodId    String?
+  billingEmail       String?
+  metadata           Json?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  tenant Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  plan   SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId])
+  @@index([tenantId])
+  @@index([planId])
+  @@index([status])
+  @@index([trialEndDate])
+  @@index([endDate])
+}
+
+model TenantUsage {
+  id         String   @id @default(cuid())
+  tenantId   String
+  metric     String
+  value      Int      @default(0)
+  recordedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, metric, recordedAt])
+  @@index([tenantId])
+  @@index([metric])
+  @@index([recordedAt])
+}
+
+model MedicineCategory {
+  id          String   @id @default(cuid())
+  tenantId    String?
+  name        String
+  description String?
+  parentId    String?
+  slug        String?
+  icon        String?
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant    Tenant?            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  parent    MedicineCategory?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children  MedicineCategory[] @relation("CategoryHierarchy")
+  medicines MedicineCatalog[]
+
+  @@unique([tenantId, name, parentId])
+  @@index([tenantId])
+  @@index([parentId])
+  @@index([isActive])
+}
+
+model Manufacturer {
+  id        String   @id @default(cuid())
+  tenantId  String?
+  name      String
+  country   String?
+  website   String?
+  logo      String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant    Tenant?           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  medicines MedicineCatalog[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+  @@index([name])
+}
+
+model MedicineCatalog {
+  id                     String         @id @default(cuid())
+  tenantId               String
+  categoryId             String?
+  manufacturerId         String?
+  name                   String
+  genericName            String?
+  description            String?
+  barcode                String?
+  qrCode                 String?
+  hsCode                 String?
+  unitOfMeasure          UnitOfMeasure?
+  packageSize            Decimal?       @db.Decimal(10, 3)
+  dosageForm             String?
+  strength               String?
+  strengthUnit           String?
+  composition            Json?
+  sideEffects            Json?
+  contraindications      Json?
+  storageInstructions    String?
+  storageTemperatureMin  Decimal?       @db.Decimal(5, 2)
+  storageTemperatureMax  Decimal?       @db.Decimal(5, 2)
+  requiresRefrigeration  Boolean        @default(false)
+  isControlledSubstance  Boolean        @default(false)
+  isPrescriptionRequired Boolean        @default(false)
+  isActive               Boolean        @default(true)
+  costPrice              Decimal        @default(0) @db.Decimal(10, 2)
+  sellingPrice           Decimal        @default(0) @db.Decimal(10, 2)
+  wholesalePrice         Decimal        @default(0) @db.Decimal(10, 2)
+  mrp                    Decimal?       @db.Decimal(10, 2)
+  reorderLevel           Decimal        @default(0) @db.Decimal(10, 3)
+  reorderQuantity        Decimal        @default(0) @db.Decimal(10, 3)
+  minStockLevel          Decimal        @default(0) @db.Decimal(10, 3)
+  maxStockLevel          Decimal        @default(0) @db.Decimal(10, 3)
+  images                 Json?
+  metadata               Json?
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+  deletedAt              DateTime?
+
+  tenant        Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  category      MedicineCategory?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  manufacturer  Manufacturer?         @relation(fields: [manufacturerId], references: [id], onDelete: SetNull)
+  alternatives  MedicineAlternative[] @relation("MedicineAlternatives")
+  alternativeOf MedicineAlternative[] @relation("MedicineAlternativeOf")
+  batches       Batch[]
+  inventories   Inventory[]
+  purchaseItems PurchaseItem[]
+  salesItems    SalesItem[]
+  prices        MedicinePrice[]
+  invoiceItems  InvoiceItem[]
+  transferItems StockTransferItem[]
+
+  @@unique([tenantId, name])
+  @@unique([tenantId, barcode])
+  @@index([tenantId])
+  @@index([categoryId])
+  @@index([manufacturerId])
+  @@index([barcode])
+  @@index([genericName])
+  @@index([name])
+  @@index([isActive])
+  @@index([deletedAt])
+}
+
+model MedicineAlternative {
+  id                    String   @id @default(cuid())
+  medicineId            String
+  alternativeMedicineId String
+  tenantId              String
+  relationshipType      String   @default("SUBSTITUTE")
+  notes                 String?
+  createdAt             DateTime @default(now())
+
+  medicine    MedicineCatalog @relation("MedicineAlternatives", fields: [medicineId], references: [id], onDelete: Cascade)
+  alternative MedicineCatalog @relation("MedicineAlternativeOf", fields: [alternativeMedicineId], references: [id], onDelete: Cascade)
+  tenant      Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([medicineId, alternativeMedicineId])
+  @@index([medicineId])
+  @@index([alternativeMedicineId])
+  @@index([tenantId])
+}
+
+model MedicinePrice {
+  id             String    @id @default(cuid())
+  medicineId     String
+  costPrice      Decimal   @db.Decimal(10, 2)
+  sellingPrice   Decimal   @db.Decimal(10, 2)
+  wholesalePrice Decimal   @db.Decimal(10, 2)
+  mrp            Decimal?  @db.Decimal(10, 2)
+  effectiveFrom  DateTime  @default(now())
+  effectiveTo    DateTime?
+  source         String?
+  notes          String?
+  createdAt      DateTime  @default(now())
+
+  medicine MedicineCatalog @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+
+  @@index([medicineId])
+  @@index([effectiveFrom])
+  @@index([effectiveTo])
+}
+
+model Batch {
+  id                String      @id @default(cuid())
+  tenantId          String
+  medicineId        String
+  purchaseId        String?
+  purchaseItemId    String?
+  batchNumber       String
+  manufacturingDate DateTime?
+  expiryDate        DateTime?
+  costPricePerUnit  Decimal     @db.Decimal(10, 4)
+  quantityReceived  Decimal     @default(0) @db.Decimal(10, 3)
+  quantityRemaining Decimal     @default(0) @db.Decimal(10, 3)
+  status            BatchStatus @default(ACTIVE)
+  notes             String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  tenant        Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  medicine      MedicineCatalog     @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  purchase      Purchase?           @relation(fields: [purchaseId], references: [id], onDelete: SetNull)
+  purchaseItem  PurchaseItem?       @relation(fields: [purchaseItemId], references: [id], onDelete: SetNull)
+  inventories   Inventory[]
+  salesItems    SalesItem[]
+  transferItems StockTransferItem[]
+
+  @@unique([tenantId, medicineId, batchNumber])
+  @@index([tenantId])
+  @@index([medicineId])
+  @@index([batchNumber])
+  @@index([expiryDate])
+  @@index([manufacturingDate])
+  @@index([status])
+  @@index([purchaseId])
+}
+
+model Inventory {
+  id               String    @id @default(cuid())
+  tenantId         String
+  warehouseId      String
+  medicineId       String
+  batchId          String?
+  quantity         Decimal   @default(0) @db.Decimal(10, 3)
+  reservedQuantity Decimal   @default(0) @db.Decimal(10, 3)
+  damagedQuantity  Decimal   @default(0) @db.Decimal(10, 3)
+  location         String?
+  lastCountedAt    DateTime?
+  lastMovementAt   DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  warehouse Warehouse       @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  medicine  MedicineCatalog @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  batch     Batch?          @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  @@unique([warehouseId, medicineId, batchId])
+  @@index([tenantId])
+  @@index([warehouseId])
+  @@index([medicineId])
+  @@index([batchId])
+  @@index([location])
+  @@index([quantity])
+}
+
+model Supplier {
+  id            String    @id @default(cuid())
+  tenantId      String
+  name          String
+  code          String?
+  contactPerson String?
+  phone         String?
+  email         String?
+  website       String?
+  address       Json?
+  taxId         String?
+  paymentTerms  String?
+  leadTimeDays  Int?
+  isActive      Boolean   @default(true)
+  notes         String?
+  metadata      Json?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  tenant    Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contacts  SupplierContact[]
+  purchases Purchase[]
+
+  @@unique([tenantId, name])
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@index([isActive])
+  @@index([deletedAt])
+}
+
+model SupplierContact {
+  id         String   @id @default(cuid())
+  supplierId String
+  name       String
+  position   String?
+  phone      String?
+  email      String?
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([supplierId])
+}
+
+model Purchase {
+  id                   String      @id @default(cuid())
+  tenantId             String
+  supplierId           String
+  warehouseId          String
+  purchaseOrderNumber  String
+  orderDate            DateTime    @default(now())
+  expectedDeliveryDate DateTime?
+  receivedDate         DateTime?
+  status               OrderStatus @default(DRAFT)
+  subtotal             Decimal     @default(0) @db.Decimal(12, 2)
+  taxAmount            Decimal     @default(0) @db.Decimal(12, 2)
+  discountAmount       Decimal     @default(0) @db.Decimal(12, 2)
+  shippingAmount       Decimal     @default(0) @db.Decimal(10, 2)
+  totalAmount          Decimal     @default(0) @db.Decimal(12, 2)
+  notes                String?
+  createdById          String
+  approvedById         String?
+  approvedAt           DateTime?
+  metadata             Json?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+
+  tenant     Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  supplier   Supplier       @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouse  Warehouse      @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  createdBy  User           @relation("PurchaseCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedBy User?          @relation("PurchaseApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  items      PurchaseItem[]
+  batches    Batch[]
+  invoices   Invoice[]
+  Payment    Payment[]
+
+  @@unique([tenantId, purchaseOrderNumber])
+  @@index([tenantId])
+  @@index([supplierId])
+  @@index([warehouseId])
+  @@index([status])
+  @@index([orderDate])
+  @@index([purchaseOrderNumber])
+}
+
+model PurchaseItem {
+  id                String    @id @default(cuid())
+  purchaseId        String
+  medicineId        String
+  quantity          Decimal   @db.Decimal(10, 3)
+  unitPrice         Decimal   @db.Decimal(10, 4)
+  taxRate           Decimal   @default(0) @db.Decimal(5, 2)
+  discountRate      Decimal   @default(0) @db.Decimal(5, 2)
+  totalPrice        Decimal   @db.Decimal(12, 2)
+  batchNumber       String?
+  manufacturingDate DateTime?
+  expiryDate        DateTime?
+  receivedQuantity  Decimal   @default(0) @db.Decimal(10, 3)
+  notes             String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  purchase Purchase        @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  medicine MedicineCatalog @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  batches  Batch[]
+
+  @@index([purchaseId])
+  @@index([medicineId])
+}
+
+model Sale {
+  id             String         @id @default(cuid())
+  tenantId       String
+  branchId       String
+  customerId     String?
+  invoiceNumber  String?
+  saleDate       DateTime       @default(now())
+  subtotal       Decimal        @default(0) @db.Decimal(12, 2)
+  taxAmount      Decimal        @default(0) @db.Decimal(12, 2)
+  discountAmount Decimal        @default(0) @db.Decimal(12, 2)
+  totalAmount    Decimal        @default(0) @db.Decimal(12, 2)
+  amountPaid     Decimal        @default(0) @db.Decimal(12, 2)
+  balanceDue     Decimal        @default(0) @db.Decimal(12, 2)
+  status         SaleStatus     @default(DRAFT)
+  paymentMethod  PaymentMethod?
+  createdById    String
+  notes          String?
+  metadata       Json?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  tenant    Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branch    Branch      @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  customer  Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  createdBy User        @relation("SaleCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  items     SalesItem[]
+  invoices  Invoice[]
+  payments  Payment[]
+
+  @@unique([tenantId, invoiceNumber])
+  @@index([tenantId])
+  @@index([branchId])
+  @@index([customerId])
+  @@index([status])
+  @@index([saleDate])
+  @@index([invoiceNumber])
+}
+
+model SalesItem {
+  id           String   @id @default(cuid())
+  saleId       String
+  medicineId   String
+  batchId      String?
+  quantity     Decimal  @db.Decimal(10, 3)
+  unitPrice    Decimal  @db.Decimal(10, 4)
+  taxRate      Decimal  @default(0) @db.Decimal(5, 2)
+  discountRate Decimal  @default(0) @db.Decimal(5, 2)
+  totalPrice   Decimal  @db.Decimal(12, 2)
+  costPrice    Decimal  @db.Decimal(10, 4)
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sale     Sale            @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  medicine MedicineCatalog @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  batch    Batch?          @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  @@index([saleId])
+  @@index([medicineId])
+  @@index([batchId])
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  tenantId       String
+  invoiceType    InvoiceType
+  purchaseId     String?
+  saleId         String?
+  invoiceNumber  String
+  invoiceDate    DateTime      @default(now())
+  dueDate        DateTime?
+  subtotal       Decimal       @default(0) @db.Decimal(12, 2)
+  taxAmount      Decimal       @default(0) @db.Decimal(12, 2)
+  discountAmount Decimal       @default(0) @db.Decimal(12, 2)
+  totalAmount    Decimal       @default(0) @db.Decimal(12, 2)
+  amountPaid     Decimal       @default(0) @db.Decimal(12, 2)
+  balanceDue     Decimal       @default(0) @db.Decimal(12, 2)
+  status         InvoiceStatus @default(DRAFT)
+  notes          String?
+  metadata       Json?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  tenant   Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  purchase Purchase?     @relation(fields: [purchaseId], references: [id], onDelete: SetNull)
+  sale     Sale?         @relation(fields: [saleId], references: [id], onDelete: SetNull)
+  items    InvoiceItem[]
+  payments Payment[]
+
+  @@unique([tenantId, invoiceNumber])
+  @@index([tenantId])
+  @@index([purchaseId])
+  @@index([saleId])
+  @@index([status])
+  @@index([invoiceDate])
+  @@index([dueDate])
+  @@index([invoiceNumber])
+}
+
+model InvoiceItem {
+  id           String   @id @default(cuid())
+  invoiceId    String
+  description  String
+  quantity     Decimal  @db.Decimal(10, 3)
+  unitPrice    Decimal  @db.Decimal(10, 4)
+  taxRate      Decimal  @default(0) @db.Decimal(5, 2)
+  discountRate Decimal  @default(0) @db.Decimal(5, 2)
+  totalPrice   Decimal  @db.Decimal(12, 2)
+  medicineId   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  invoice  Invoice          @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  medicine MedicineCatalog? @relation(fields: [medicineId], references: [id], onDelete: SetNull)
+
+  @@index([invoiceId])
+  @@index([medicineId])
+}
+
+model Payment {
+  id              String        @id @default(cuid())
+  tenantId        String
+  invoiceId       String?
+  saleId          String?
+  purchaseId      String?
+  amount          Decimal       @db.Decimal(12, 2)
+  paymentMethod   PaymentMethod
+  paymentDate     DateTime      @default(now())
+  referenceNumber String?
+  status          PaymentStatus @default(PENDING)
+  notes           String?
+  metadata        Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoice  Invoice?  @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  sale     Sale?     @relation(fields: [saleId], references: [id], onDelete: SetNull)
+  purchase Purchase? @relation(fields: [purchaseId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+  @@index([invoiceId])
+  @@index([saleId])
+  @@index([purchaseId])
+  @@index([status])
+  @@index([paymentDate])
+  @@index([referenceNumber])
+}
+
+model Tax {
+  id          String   @id @default(cuid())
+  tenantId    String
+  name        String
+  rate        Decimal  @db.Decimal(5, 2)
+  type        TaxType  @default(EXCLUSIVE)
+  description String?
+  isActive    Boolean  @default(true)
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+  @@index([isActive])
+}
+
+model Discount {
+  id          String       @id @default(cuid())
+  tenantId    String
+  name        String
+  type        DiscountType
+  value       Decimal      @db.Decimal(10, 2)
+  description String?
+  isActive    Boolean      @default(true)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  minAmount   Decimal?     @db.Decimal(10, 2)
+  maxDiscount Decimal?     @db.Decimal(10, 2)
+  usageLimit  Int?
+  usedCount   Int          @default(0)
+  code        String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@index([isActive])
+  @@index([code])
+  @@index([startsAt])
+  @@index([endsAt])
+}
+
+model Customer {
+  id                String    @id @default(cuid())
+  tenantId          String
+  firstName         String
+  lastName          String?
+  email             String?
+  phone             String?
+  gender            Gender?
+  dateOfBirth       DateTime?
+  address           Json?
+  nationalId        String?
+  insuranceProvider String?
+  insuranceId       String?
+  notes             String?
+  isActive          Boolean   @default(true)
+  metadata          Json?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  deletedAt         DateTime?
+
+  tenant   Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contacts CustomerContact[]
+  sales    Sale[]
+
+  @@unique([tenantId, email])
+  @@unique([tenantId, phone])
+  @@index([tenantId])
+  @@index([email])
+  @@index([phone])
+  @@index([isActive])
+  @@index([deletedAt])
+}
+
+model CustomerContact {
+  id           String   @id @default(cuid())
+  customerId   String
+  name         String
+  relationship String?
+  phone        String?
+  email        String?
+  isPrimary    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+}
+
+model StockTransfer {
+  id              String              @id @default(cuid())
+  tenantId        String
+  fromWarehouseId String
+  toWarehouseId   String
+  transferNumber  String
+  requestDate     DateTime            @default(now())
+  shippedDate     DateTime?
+  receivedDate    DateTime?
+  status          StockTransferStatus @default(DRAFT)
+  notes           String?
+  createdById     String
+  approvedById    String?
+  approvedAt      DateTime?
+  metadata        Json?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  tenant        Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  fromWarehouse Warehouse           @relation("FromWarehouse", fields: [fromWarehouseId], references: [id], onDelete: Restrict)
+  toWarehouse   Warehouse           @relation("ToWarehouse", fields: [toWarehouseId], references: [id], onDelete: Restrict)
+  createdBy     User                @relation("TransferCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedBy    User?               @relation("TransferApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  items         StockTransferItem[]
+
+  @@unique([tenantId, transferNumber])
+  @@index([tenantId])
+  @@index([fromWarehouseId])
+  @@index([toWarehouseId])
+  @@index([status])
+  @@index([transferNumber])
+  @@index([requestDate])
+}
+
+model StockTransferItem {
+  id               String   @id @default(cuid())
+  transferId       String
+  medicineId       String
+  batchId          String?
+  quantity         Decimal  @db.Decimal(10, 3)
+  receivedQuantity Decimal  @default(0) @db.Decimal(10, 3)
+  notes            String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  transfer StockTransfer   @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  medicine MedicineCatalog @relation(fields: [medicineId], references: [id], onDelete: Restrict)
+  batch    Batch?          @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  @@index([transferId])
+  @@index([medicineId])
+  @@index([batchId])
+}
+
+model Report {
+  id          String     @id @default(cuid())
+  tenantId    String
+  name        String
+  description String?
+  reportType  ReportType
+  parameters  Json?
+  query       String?
+  isPublic    Boolean    @default(false)
+  createdById String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  deletedAt   DateTime?
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy User   @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([tenantId])
+  @@index([reportType])
+  @@index([createdById])
+  @@index([deletedAt])
+}
+
+model ReportTemplate {
+  id          String     @id @default(cuid())
+  tenantId    String
+  name        String
+  description String?
+  reportType  ReportType
+  template    String
+  isDefault   Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+  @@index([reportType])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  tenantId  String
+  userId    String?
+  type      NotificationType
+  title     String
+  message   String
+  data      Json?
+  isRead    Boolean          @default(false)
+  readAt    DateTime?
+  actionUrl String?
+  createdAt DateTime         @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([type])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+model NotificationPreference {
+  id               String           @id @default(cuid())
+  userId           String
+  notificationType NotificationType
+  emailEnabled     Boolean          @default(true)
+  pushEnabled      Boolean          @default(true)
+  smsEnabled       Boolean          @default(false)
+  inAppEnabled     Boolean          @default(true)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, notificationType])
+  @@index([userId])
+  @@index([notificationType])
+}
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  tenantId  String
+  userId    String?
+  action    AuditAction
+  entity    String
+  entityId  String
+  oldValues Json?
+  newValues Json?
+  ipAddress String?
+  userAgent String?
+  metadata  Json?
+  createdAt DateTime    @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([action])
+  @@index([entity])
+  @@index([entityId])
+  @@index([createdAt])
+}
+
+model ApiKey {
+  id          String    @id @default(cuid())
+  tenantId    String
+  name        String
+  key         String    @unique
+  hash        String    @unique
+  scopes      Json?
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+  isActive    Boolean   @default(true)
+  createdById String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy User   @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([tenantId])
+  @@index([key])
+  @@index([hash])
+  @@index([isActive])
+  @@index([expiresAt])
+}
+
+model Webhook {
+  id        String   @id @default(cuid())
+  tenantId  String
+  name      String
+  url       String
+  secret    String?
+  events    Json
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant     Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  deliveries WebhookDelivery[]
+
+  @@index([tenantId])
+  @@index([isActive])
+}
+
+model WebhookDelivery {
+  id           String    @id @default(cuid())
+  webhookId    String
+  event        String
+  requestBody  Json?
+  responseBody Json?
+  responseCode Int?
+  status       String    @default("PENDING")
+  attempts     Int       @default(1)
+  maxAttempts  Int       @default(3)
+  nextRetryAt  DateTime?
+  errorMessage String?
+  completedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  webhook Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([webhookId])
+  @@index([status])
+  @@index([event])
+  @@index([createdAt])
+}
+
+model Backup {
+  id           String       @id @default(cuid())
+  tenantId     String
+  fileName     String
+  fileSize     BigInt       @default(0)
+  filePath     String?
+  type         BackupType   @default(FULL)
+  status       BackupStatus @default(PENDING)
+  createdById  String
+  errorMessage String?
+  startedAt    DateTime?
+  completedAt  DateTime?
+  metadata     Json?
+  createdAt    DateTime     @default(now())
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy   User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  restoreJobs RestoreJob[]
+
+  @@index([tenantId])
+  @@index([status])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model RestoreJob {
+  id           String        @id @default(cuid())
+  tenantId     String
+  backupId     String
+  status       RestoreStatus @default(PENDING)
+  createdById  String
+  errorMessage String?
+  startedAt    DateTime?
+  completedAt  DateTime?
+  notes        String?
+  metadata     Json?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  backup    Backup @relation(fields: [backupId], references: [id], onDelete: Cascade)
+  createdBy User   @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([tenantId])
+  @@index([backupId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Page {
+  id              String    @id @default(cuid())
+  tenantId        String?
+  title           String
+  slug            String
+  metaTitle       String?
+  metaDescription String?
+  metaKeywords    String?
+  ogImage         String?
+  isPublished     Boolean   @default(false)
+  publishedAt     DateTime?
+  template        String?
+  metadata        Json?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+
+  tenant   Tenant?   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  sections Section[]
+  media    Media[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId])
+  @@index([slug])
+  @@index([isPublished])
+  @@index([deletedAt])
+}
+
+model Section {
+  id        String      @id @default(cuid())
+  pageId    String
+  type      SectionType
+  title     String?
+  subtitle  String?
+  content   Json?
+  imageUrl  String?
+  linkUrl   String?
+  linkText  String?
+  sortOrder Int         @default(0)
+  isVisible Boolean     @default(true)
+  settings  Json?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  page  Page    @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  media Media[]
+
+  @@index([pageId])
+  @@index([type])
+  @@index([sortOrder])
+}
+
+model Media {
+  id           String    @id @default(cuid())
+  tenantId     String?
+  sectionId    String?
+  pageId       String?
+  fileName     String
+  filePath     String
+  fileSize     BigInt    @default(0)
+  mimeType     String?
+  mediaType    MediaType @default(IMAGE)
+  altText      String?
+  title        String?
+  description  String?
+  width        Int?
+  height       Int?
+  uploadedById String?
+  isPublic     Boolean   @default(false)
+  metadata     Json?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  tenant     Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  section    Section? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  page       Page?    @relation(fields: [pageId], references: [id], onDelete: SetNull)
+  uploadedBy User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+  @@index([sectionId])
+  @@index([pageId])
+  @@index([mediaType])
+  @@index([uploadedById])
+}
+
+model OrganizationSettings {
+  id             String   @id @default(cuid())
+  organizationId String
+  key            String
+  value          Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, key])
+  @@index([organizationId])
+  @@index([key])
+}
+
+model SystemSettings {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       Json
+  description String?
+  isPublic    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([key])
+}
+
+model ChatSession {
+  id        String   @id @default(cuid())
+  tenantId  String
+  userId    String
+  modelId   String?
+  title     String?
+  isActive  Boolean  @default(true)
+  metadata  Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant   Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  model    AIModel?      @relation(fields: [modelId], references: [id], onDelete: SetNull)
+  messages ChatMessage[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([modelId])
+  @@index([isActive])
+  @@index([createdAt])
+}
+
+model ChatMessage {
+  id         String   @id @default(cuid())
+  sessionId  String
+  role       ChatRole
+  content    String
+  tokensUsed Int?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  session ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  User    User?       @relation(fields: [userId], references: [id])
+  userId  String?
+
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+model AIModel {
+  id          String          @id @default(cuid())
+  name        String
+  provider    AIModelProvider
+  modelId     String
+  apiEndpoint String?
+  apiKey      String?
+  maxTokens   Int             @default(4096)
+  temperature Decimal         @default(0.7) @db.Decimal(3, 2)
+  isActive    Boolean         @default(true)
+  isDefault   Boolean         @default(false)
+  config      Json?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  chatSessions ChatSession[]
+
+  @@index([provider])
+  @@index([isActive])
+  @@index([isDefault])
+}
